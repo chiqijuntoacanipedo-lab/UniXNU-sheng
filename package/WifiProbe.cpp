@@ -54,26 +54,21 @@ extern "C" volatile uint32_t native_ufs_extra_uncached __attribute__((weak_impor
 extern "C" int native_ufs_extra_fault(uint32_t *) __attribute__((weak_import));
 extern "C" volatile uint32_t native_ufs_extra_atos[8] __attribute__((weak_import));
 extern "C" volatile uint32_t native_ufs_extra_iova __attribute__((weak_import)), native_ufs_extra_bytes __attribute__((weak_import));
-extern "C" {volatile uint32_t native_wifi_stats[29]; volatile uint32_t native_wifi_dump[6 * 18];
-// PMIC state read through the SPMI arbiter, which does not depend on RPMh answering. [0] arbiter version, [1] APIDs, [2] regulators found before | after << 16,
-// [3] PMK8550 gpio3 (the sleep clock pin) APID | owner << 16 (0xffff: none), [4..6] its registers 04 05 40 41 | 42 43 44 45 | 46 4a before, [7..9] after,
-// [10] result of the sleep clock write (0 written, 0xff not needed, other: the step that failed), [11..16] command database addresses of the six rails
-// (0 when not found), [17] pipe clock branch halt register after the PHY is ready, [18] PERST# pin config | io << 16 after its release, [19] port debug 0 20 ms after
-// the LTSSM enable, [20] pipe source mux register at the end, [21] port debug 1 at 20 ms. Regulator tables follow: 112 entries of two words, first word PPID << 16 | type << 8 | subtype, second
-// 0x08 << 24 | 0x46 << 16 | 0x40 << 8 | 0x41; before at [24], after at [248].
-volatile uint32_t native_wifi_pmic[24 + 2 * 2 * 112];
-// The endpoint after the link is up (stage 4): [0] stage reached, [1] BAR0 sizing mask, [2] BAR0 as assigned, [3] command register read back, [4] root port memory
-// window register, [5..11] MHI MHIREGLEN MHIVER MHICFG BHIOFF BHIEOFF MHICTRL MHISTATUS, [12] BHI version major | minor << 16, [13] BHI execution environment,
-// [14] BHI status, [15] BHI error code.
-volatile uint32_t native_wifi_ep[16];
-volatile uint32_t native_wifi_pon[12];
-volatile uint32_t native_wifi_cfg[32];
-volatile uint32_t native_wifi_chip[16];
-volatile uint32_t native_wifi_ev[48];
-volatile uint32_t native_wifi_ldo[24];
-// The firmware download (stage 5): [0] step (1 Data firmware found, 2 amss.bin read, 3 DMA buffers, 4 SMMU stream mapped, 5 MHI opened and SBL started,
-// 6 contexts programmed, 7 mission mode), negative: the step that failed; [1] SMMU slot | bank << 16 (or the planner's error index); [2] partition LUN | first block << 8;
-// [3] amss.bin size; [4] segments; [5] MhiBoot phase | error << 8 | failed phase << 16; [6] execution environment; [7] MHI state; [8] BHI status; [9] BHI error code;
+extern "C" volatile uint32_t native_wifi_stats[29];
+extern "C" volatile uint32_t native_wifi_dump[6 * 18];
+extern "C" volatile uint32_t native_wifi_pmic[24 + 2 * 2 * 112];
+extern "C" volatile uint32_t native_wifi_ep[16];
+extern "C" volatile uint32_t native_wifi_pon[12];
+extern "C" volatile uint32_t native_wifi_cfg[32];
+extern "C" volatile uint32_t native_wifi_chip[16];
+extern "C" volatile uint32_t native_wifi_ev[48];
+extern "C" volatile uint32_t native_wifi_ldo[24];
+extern "C" volatile uint32_t native_wifi_mhi[16];
+extern "C" volatile uint32_t native_wifi_mhi_ms[8];
+extern "C" char native_wifi_text[512][112];
+extern "C" volatile uint32_t native_wifi_text_n;
+extern "C" char native_wifi_note[128][112];
+extern "C" volatile uint32_t native_wifi_note_n;
 // [10..12] BHI debug words; [13] MHI status register; [14] ms spent; [15] BHIe status.
 volatile uint32_t native_wifi_mhi[16];
 // Milliseconds since the download started when: [0] the buffers were ready, [1] Data firmware was found, [2] the image was read, [3] the SMMU stream was mapped,
