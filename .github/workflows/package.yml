@@ -123,21 +123,18 @@ jobs:
               raise SystemExit('No saved seed. Supply the ORIGINAL seed for an existing installation, or select init_data for a FIRST installation')
           PY
       - name: fetch Ath12kWifi sources
-        working-directory: device
-        run: python3 drivers/Ath12kWifi/tools/fetch-sources.py
-      - name: package
-        working-directory: device
-        env:
-          UNIXNU_UNIQUE_CHIP_ID: ${{ secrets.UNIXNU_UNIQUE_CHIP_ID }}
-          GITHUB_TOKEN: ${{ github.token }}
-          INIT_DATA: ${{ inputs.init_data }}
-          OS_PROFILE: ${{ inputs.os }}
+        working-directory: device/drivers/Ath12kWifi
         run: |
-          args=(--os "$OS_PROFILE" --uefi ../uefi-sheng)
-          if [ "$OS_PROFILE" = 27 ] && [ "$INIT_DATA" = true ]; then
-            args+=(--init-data)
-          fi
-          scripts/package.sh "${args[@]}"
-      - name: dump runtime log on failure
-        if: failure()
-        run: tail -n 100 UniXNU/out/sheng/*/*/logs/runtime.log || true
+          python3 - <<'PY'
+          import json, pathlib, subprocess
+          lock = json.loads(pathlib.Path("tools/source-lock.json").read_text())
+          for name in ("linux", "freebsd"):
+              src = lock[name]
+              d = pathlib.Path("deps") / name
+              d.mkdir(parents=True, exist_ok=True)
+              subprocess.run(["git", "-C", str(d), "init"], check=True)
+              subprocess.run(["git", "-C", str(d), "remote", "add", "origin", src["url"]], check=True)
+              subprocess.run(["git", "-C", str(d), "fetch", "--depth", "1", "origin", src["commit"]], check=True)
+              subprocess.run(["git", "-C", str(d), "checkout", "FETCH_HEAD"], check=True)
+          PY
+          python3 tools/fetch-sources.py
