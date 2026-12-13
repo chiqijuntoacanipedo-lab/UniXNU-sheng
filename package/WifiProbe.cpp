@@ -1702,7 +1702,7 @@ extern "C" void sheng_wifi_probe(void) {
     if (!PE_parse_boot_argn("wifi", &stage, sizeof stage) || stage < 1 || native_wifi_stats[0]) return;
     thread_t thread = nullptr;
     if (kernel_thread_start(wifiThread, reinterpret_cast<void *>(uintptr_t(stage)), &thread) == KERN_SUCCESS) thread_deallocate(thread);
-    else native_wifi_stats[0] = -7;
+    else native_wifi_stats[0] = static_cast<decltype(+native_wifi_stats[0])>(-7);
 }
 
 // ---- The charger PMIC's own registers, for the boot log (log-power=1) ----
