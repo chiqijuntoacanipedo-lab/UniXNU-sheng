@@ -135,6 +135,12 @@ jobs:
             args+=(--init-data)
           fi
           scripts/package.sh "${args[@]}"
+          - name: Package
+     run: ./scripts/package.sh
+
+   - name: Dump runtime log on failure
+     if: failure()
+     run: tail -n 100 UniXNU/out/sheng/*/*/logs/runtime.log || true
       - uses: actions/cache/save@v4
         if: always() && inputs.os == '27' && steps.data-cache.outputs.cache-hit != 'true' && hashFiles('UniXNU/out/sheng/ipados-27.0.1-24A446/sheng_ipados27/runtime/data.dbr') != ''
         with:
