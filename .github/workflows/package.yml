@@ -139,3 +139,29 @@ jobs:
               subprocess.run(["git", "-C", str(d), "checkout", "FETCH_HEAD"], check=True)
           PY
           python3 tools/fetch-sources.py
+
+      - name: package
+        working-directory: device
+        env:
+          UNIXNU_UNIQUE_CHIP_ID: ${{ secrets.UNIXNU_UNIQUE_CHIP_ID }}
+          GITHUB_TOKEN: ${{ github.token }}
+          INIT_DATA: ${{ inputs.init_data }}
+          OS_PROFILE: ${{ inputs.os }}
+        run: |
+          args=(--os "$OS_PROFILE" --uefi ../uefi-sheng)
+          if [ "$OS_PROFILE" = 27 ] && [ "$INIT_DATA" = true ]; then
+            args+=(--init-data)
+          fi
+          scripts/package.sh "${args[@]}"
+      - name: upload packaged artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: unixnu-sheng-ipados${{ inputs.os }}
+          path: |
+            UniXNU/out/sheng/**
+            !UniXNU/out/sheng/**/build/**
+            !UniXNU/out/sheng/**/tmp/**
+          if-no-files-found: error
+      - name: dump runtime log on failure
+        if: failure()
+        run: tail -n 100 UniXNU/out/sheng/*/*/logs/runtime.log || true
