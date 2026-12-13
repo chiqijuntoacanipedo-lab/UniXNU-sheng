@@ -133,6 +133,7 @@ jobs:
               d = pathlib.Path("deps") / name
               d.mkdir(parents=True, exist_ok=True)
               subprocess.run(["git", "-C", str(d), "init"], check=True)
+              subprocess.run(["git", "-C", str(d), "sparse-checkout", "init", "--no-cone"], check=True)
               subprocess.run(["git", "-C", str(d), "remote", "add", "origin", src["url"]], check=True)
               subprocess.run(["git", "-C", str(d), "fetch", "--depth", "1", "origin", src["commit"]], check=True)
               subprocess.run(["git", "-C", str(d), "checkout", "FETCH_HEAD"], check=True)
