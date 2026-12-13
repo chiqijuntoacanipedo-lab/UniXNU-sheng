@@ -168,3 +168,7 @@ jobs:
             UniXNU/out/sheng/*/*/payload/payload.img
             UniXNU/out/sheng/*/*/kernel/kernel.macho
             UniXNU/out/sheng/*/*/package.manifest.json
+            
+            - name: Ver el error real
+        if: failure()
+        run: tail -n 50 UniXNU/out/sheng/*/*/logs/runtime.log || true
