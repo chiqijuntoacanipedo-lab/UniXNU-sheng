@@ -122,6 +122,9 @@ jobs:
           if not path.is_file() and os.environ['INIT_DATA'] != 'true':
               raise SystemExit('No saved seed. Supply the ORIGINAL seed for an existing installation, or select init_data for a FIRST installation')
           PY
+      - name: fetch Ath12kWifi sources
+        working-directory: device
+        run: python3 drivers/Ath12kWifi/tools/fetch-sources.py
       - name: package
         working-directory: device
         env:
@@ -135,40 +138,6 @@ jobs:
             args+=(--init-data)
           fi
           scripts/package.sh "${args[@]}"
-          - name: Package
-     run: ./scripts/package.sh
-
-   - name: Dump runtime log on failure
-     if: failure()
-     run: tail -n 100 UniXNU/out/sheng/*/*/logs/runtime.log || true
-      - uses: actions/cache/save@v4
-        if: always() && inputs.os == '27' && steps.data-cache.outputs.cache-hit != 'true' && hashFiles('UniXNU/out/sheng/ipados-27.0.1-24A446/sheng_ipados27/runtime/data.dbr') != ''
-        with:
-          path: |
-            UniXNU/out/sheng/ipados-27.0.1-24A446/sheng_ipados27/runtime/data.dbr
-            UniXNU/out/sheng/ipados-27.0.1-24A446/sheng_ipados27/runtime/inputs.json
-          key: ${{ steps.seed-key.outputs.key }}-${{ inputs.os }}
-      - name: installation seed backup
-        if: always() && inputs.os == '27' && hashFiles('UniXNU/out/sheng/ipados-27.0.1-24A446/sheng_ipados27/runtime/data.dbr') != ''
-        uses: actions/upload-artifact@v4
-        with:
-          name: installation-seed-${{ inputs.os }}
-          retention-days: 1
-          path: |
-            UniXNU/out/sheng/*/*/runtime/data.dbr
-            UniXNU/out/sheng/*/*/runtime/inputs.json
-      - name: images
-        uses: actions/upload-artifact@v4
-        with:
-          name: images-${{ inputs.os }}
-          retention-days: 1
-          if-no-files-found: error
-          path: |
-            UniXNU/out/sheng/*/*/boot/boot.img
-            UniXNU/out/sheng/*/*/payload/payload.img
-            UniXNU/out/sheng/*/*/kernel/kernel.macho
-            UniXNU/out/sheng/*/*/package.manifest.json
-            
-            - name: Ver el error real
+      - name: dump runtime log on failure
         if: failure()
-        run: tail -n 50 UniXNU/out/sheng/*/*/logs/runtime.log || true
+        run: tail -n 100 UniXNU/out/sheng/*/*/logs/runtime.log || true
