@@ -122,6 +122,7 @@ jobs:
           if not path.is_file() and os.environ['INIT_DATA'] != 'true':
               raise SystemExit('No saved seed. Supply the ORIGINAL seed for an existing installation, or select init_data for a FIRST installation')
           PY
+     
       - name: fetch Ath12kWifi sources
         working-directory: device/drivers/Ath12kWifi
         run: |
@@ -139,7 +140,22 @@ jobs:
               subprocess.run(["git", "-C", str(d), "checkout", "FETCH_HEAD"], check=True)
           PY
           python3 tools/fetch-sources.py
-
+      - name: extract proprietary firmware
+        working-directory: device
+        run: python3 scripts/extract-files.py
+      - name: package
+        working-directory: device
+        env:
+          UNIXNU_UNIQUE_CHIP_ID: ${{ secrets.UNIXNU_UNIQUE_CHIP_ID }}
+          GITHUB_TOKEN: ${{ github.token }}
+          INIT_DATA: ${{ inputs.init_data }}
+          OS_PROFILE: ${{ inputs.os }}
+        run: |
+          args=(--os "$OS_PROFILE" --uefi ../uefi-sheng)
+          if [ "$OS_PROFILE" = 27 ] && [ "$INIT_DATA" = true ]; then
+            args+=(--init-data)
+          fi
+          scripts/package.sh "${args[@]}"
       - name: package
         working-directory: device
         env:
